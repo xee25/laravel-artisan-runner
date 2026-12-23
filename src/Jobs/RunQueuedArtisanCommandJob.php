@@ -10,7 +10,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\MaxAttemptsExceededException;
 use Throwable;
 
 // A worker whose retry_after is shorter than the run reclaims the job; $tries = 1 and the run claim make that copy a no-op.
@@ -33,11 +32,15 @@ class RunQueuedArtisanCommandJob implements ShouldQueue
 
     public function failed(?Throwable $exception): void
     {
-        // The first attempt is still running when a reclaimed copy is refused; it finishes the run itself.
-        if ($exception instanceof MaxAttemptsExceededException) {
+        $queue = app(ArtisanRunnerQueueService::class);
+
+        // A reclaimed copy finds its run already claimed and leaves it to the first attempt; an expired job finds it never started.
+        if ($this->wasRefused($exception)) {
+            $queue->expire($this->runId);
+
             return;
         }
 
-        app(ArtisanRunnerQueueService::class)->markFailed($this->runId, $exception?->getMessage() ?? 'The job failed.');
+        $queue->markFailed($this->runId, $exception?->getMessage() ?? 'The job failed.');
     }
 }

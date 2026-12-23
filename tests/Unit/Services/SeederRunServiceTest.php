@@ -311,3 +311,25 @@ it('keeps a queued run going when its batch id cannot be stored', function () us
     expect($s->service->queue(['FirstSeeder'], 7, 'dev@example.com'))->toBe(41);
     $s->logger->shouldHaveReceived('warning')->with('artisan_runner.batch_not_attached', ['run_id' => 41, 'batch_id' => 'batch-1', 'message' => 'Lost connection']);
 });
+
+it('closes a seeder, and its run, that expired before any worker took it', function () use ($make, $step) {
+    $s = $make();
+    $s->steps->shouldReceive('claim')->once()->with(102)->andReturn(true);
+    $s->runs->shouldReceive('claim')->once()->andReturn(false);
+    $s->steps->shouldReceive('finish')->once()->with(102, ['status' => 'failed', 'exit_code' => null, 'output' => 'The seeder expired before a queue worker started it.'])->andReturn(true);
+    $s->steps->shouldReceive('skipPending')->once()->andReturn(0);
+    $s->steps->shouldReceive('forRun')->andReturn([$step(101, 1, 'FirstSeeder', 'succeeded', ['exit_code' => 0, 'output' => 'ok']), $step(102, 2, 'SecondSeeder', 'failed', ['output' => 'The seeder expired before a queue worker started it.'])]);
+    $s->runs->shouldReceive('finish')->once()->with(41, Mockery::on(fn (array $v) => $v['completed'] === false && $v['exit_code'] === null))->andReturn(true);
+    $s->queue->shouldReceive('announce')->once()->with(41);
+
+    $s->service->expireStep(41, 102);
+});
+
+it('leaves a seeder a worker already took to that worker', function () use ($make) {
+    $s = $make();
+    $s->steps->shouldReceive('claim')->once()->with(102)->andReturn(false);
+    $s->steps->shouldNotReceive('finish');
+    $s->runs->shouldNotReceive('finish');
+
+    $s->service->expireStep(41, 102);
+});

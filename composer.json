@@ -2,7 +2,7 @@
     "name": "xee25/laravel-artisan-runner",
     "description": "A guarded web page for running allowlisted artisan commands, seeders and migrations in a Laravel application.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
     "keywords": [
         "laravel",
         "artisan",
@@ -10,14 +10,19 @@
         "migration",
         "runner"
     ],
+    "homepage": "https://github.com/xee25/laravel-artisan-runner",
+    "support": {
+        "issues": "https://github.com/xee25/laravel-artisan-runner/issues",
+        "source": "https://github.com/xee25/laravel-artisan-runner"
+    },
     "require": {
         "php": "^8.2",
-        "laravel/framework": "^11.0|^12.0"
+        "laravel/framework": "^12.0|^13.0"
     },
     "require-dev": {
-        "orchestra/testbench": "^9.0|^10.0",
-        "pestphp/pest": "^3.0",
-        "pestphp/pest-plugin-laravel": "^3.0"
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0",
+        "pestphp/pest-plugin-laravel": "^3.0|^4.0"
     },
     "autoload": {
         "psr-4": {

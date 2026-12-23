@@ -141,3 +141,21 @@ it('finds a run for any runner user', function () use ($build, $run) {
 
     expect($service->find(41))->toBe($run());
 });
+
+it('closes a run that expired before any worker took it', function () use ($build, $run) {
+    [$service, $m] = $build();
+    $m['runs']->shouldReceive('claim')->once()->with(41, Mockery::type('string'))->andReturn(true);
+    $m['runs']->shouldReceive('finish')->once()->with(41, ['completed' => false, 'exit_code' => null, 'output' => 'The run expired before a queue worker started it.'])->andReturn(true);
+    $m['runs']->shouldReceive('find')->once()->andReturn($run(['status' => 'finished']));
+    $m['events']->shouldReceive('dispatch')->once();
+
+    $service->expire(41);
+});
+
+it('leaves a run a worker already took to that worker', function () use ($build) {
+    [$service, $m] = $build();
+    $m['runs']->shouldReceive('claim')->once()->andReturn(false);
+    $m['runs']->shouldNotReceive('finish');
+
+    $service->expire(41);
+});

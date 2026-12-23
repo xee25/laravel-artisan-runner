@@ -79,6 +79,14 @@ class ArtisanRunnerQueueService
         }
     }
 
+    // For a job that expired before a worker ran it: the claim fails if a worker already took the run.
+    public function expire(int $runId): void
+    {
+        if ($this->runs->claim($runId, gethostname() ?: 'unknown')) {
+            $this->markFailed($runId, 'The run expired before a queue worker started it.');
+        }
+    }
+
     // Any runner user may open any run: the history is a shared audit of the runner, already listed to all of them.
     /**
      * @return array{id: int, user_id: int, email: string, command: string, status: string, argument: ?string, completed: bool, exit_code: ?int, host: string, duration_ms: int, ran_at: string, output: ?string, truncated: bool}|null

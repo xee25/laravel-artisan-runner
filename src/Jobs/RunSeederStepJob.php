@@ -12,8 +12,6 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\MaxAttemptsExceededException;
-use Illuminate\Queue\TimeoutExceededException;
 use Throwable;
 
 // One seeder of a run, chained in its batch. A copy reclaimed by a worker's retry_after finds its step claimed and does nothing.
@@ -44,13 +42,20 @@ class RunSeederStepJob implements ShouldQueue
 
     public function failed(?Throwable $exception): void
     {
-        // A reclaimed copy is refused while the first attempt still runs; that attempt closes its own step. A timeout extends the same exception, and is not one.
-        $reclaimedCopy = $exception instanceof MaxAttemptsExceededException && ! $exception instanceof TimeoutExceededException;
-
-        if ($reclaimedCopy || $exception instanceof ArtisanRunnerException) {
+        // A seeder failure is already recorded by runStep.
+        if ($exception instanceof ArtisanRunnerException) {
             return;
         }
 
-        app(SeederRunService::class)->stepCrashed($this->runId, $this->stepId, $exception?->getMessage() ?? 'The job failed.');
+        $seeders = app(SeederRunService::class);
+
+        // A reclaimed copy finds its step already claimed and leaves it to the first attempt; an expired job finds it never started.
+        if ($this->wasRefused($exception)) {
+            $seeders->expireStep($this->runId, $this->stepId);
+
+            return;
+        }
+
+        $seeders->stepCrashed($this->runId, $this->stepId, $exception?->getMessage() ?? 'The job failed.');
     }
 }

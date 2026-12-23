@@ -60,13 +60,19 @@ it('closes the run when the job dies outside the seeder, as on a timeout', funct
     (new RunSeederStepJob(41, 101, 'FirstSeeder'))->failed(new TimeoutExceededException('timed out'));
 });
 
-it('leaves the run alone for a reclaimed copy, or for a seeder failure it already recorded', function (Throwable $exception) {
+it('hands a refused job to expireStep, which closes the step only if no worker ever took it', function () {
     $seeders = Mockery::mock(SeederRunService::class);
+    $seeders->shouldReceive('expireStep')->once()->with(41, 101);
     $seeders->shouldNotReceive('stepCrashed');
     test()->instance(SeederRunService::class, $seeders);
 
-    (new RunSeederStepJob(41, 101, 'FirstSeeder'))->failed($exception);
-})->with([
-    'reclaimed copy' => [new MaxAttemptsExceededException('attempted too many times')],
-    'recorded seeder failure' => [ArtisanRunnerException::seederFailed('FirstSeeder')],
-]);
+    (new RunSeederStepJob(41, 101, 'FirstSeeder'))->failed(new MaxAttemptsExceededException('attempted too many times'));
+});
+
+it('leaves a seeder failure it already recorded alone', function () {
+    $seeders = Mockery::mock(SeederRunService::class);
+    $seeders->shouldNotReceive('stepCrashed', 'expireStep');
+    test()->instance(SeederRunService::class, $seeders);
+
+    (new RunSeederStepJob(41, 101, 'FirstSeeder'))->failed(ArtisanRunnerException::seederFailed('FirstSeeder'));
+});

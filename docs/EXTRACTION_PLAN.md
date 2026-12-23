@@ -10,8 +10,8 @@ The Artisan Runner started inside iHub. This repository makes it a standalone La
 | Composer name | `xee25/laravel-artisan-runner` |
 | Namespace | `Xee25\ArtisanRunner` |
 | PHP | 8.2 and later |
-| Laravel | 11 and 12 |
-| Licence | not decided (`proprietary` in `composer.json` until it is) |
+| Laravel | 12 and 13 (11 dropped: 35 unfixed security advisories, and Composer 2.9+ refuses to install it) |
+| Licence | MIT |
 | Tested on | a fresh `laravel new` application, not iHub |
 
 ## What moves from iHub
@@ -76,15 +76,19 @@ Status:
 - [x] Uses the configured guard, database connection, queue connection and name, timeout and expiry, seeder and migration paths, `config:show` files and disabled commands
 - [x] Horizon and Spatie Permission commands appear only with those packages installed
 - [x] `artisan-runner:install` publishes the config and warns when the job batches table is missing
-- [ ] Migrations and the suite on MySQL and PostgreSQL: CI job `databases` added, not yet run (needs a push)
+- [x] Migrations and the suite on MySQL and PostgreSQL: CI job `databases`, green on both
 
-Result: 342 tests, 1,108 assertions, 99.7% line coverage of `src/` (PHP 8.4, Laravel 12, SQLite). The CI matrix covers PHP 8.2 to 8.4 on Laravel 11 and 12.
+Result: 348 tests, 1,129 assertions, 99.7% line coverage of `src/`, passing locally on Laravel 12 and 13 (PHP 8.4, SQLite). The CI matrix covers PHP 8.2 to 8.4 on Laravel 12 and PHP 8.3 to 8.4 on Laravel 13.
 
 ## Phase 4 — Documentation and first release
 
-- [ ] README: installation, every configuration key, defining the gates, a queue worker or Horizon supervisor whose `retry_after` exceeds the job timeout, optional Reverb, and a security section (off by default, refused until a gate allows, the command allowlist)
-- [ ] CHANGELOG and licence
+- [x] README: installation, every configuration key, defining the gates, a queue worker or Horizon supervisor whose `retry_after` exceeds the job timeout, optional broadcasting, and a security section
+- [x] CHANGELOG for 1.0.0, MIT licence, `homepage` and `support` links in `composer.json`
+- [x] Laravel 13 support; Laravel 11 dropped
+- [x] Found while writing the README: an expired job left its run on Queued, and a seeder's expiry was counted from the start of the run rather than its own turn. Both fixed, with tests
+- [ ] CI green on the full matrix after the push
 - [ ] Tag `v1.0.0`
+- [ ] Submit to Packagist, so `composer require` works without a `repositories` entry
 
 ## Phase 5 — Test on a fresh Laravel application
 

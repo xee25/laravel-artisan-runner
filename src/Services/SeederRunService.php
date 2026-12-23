@@ -120,6 +120,15 @@ class SeederRunService
         $this->close($runId);
     }
 
+    // For a seeder whose job expired before a worker ran it: the claim fails if a worker already took the step.
+    public function expireStep(int $runId, int $stepId): void
+    {
+        if ($this->steps->claim($stepId)) {
+            $this->runs->claim($runId, gethostname() ?: 'unknown');
+            $this->stepCrashed($runId, $stepId, 'The seeder expired before a queue worker started it.');
+        }
+    }
+
     // Skips the seeders that have not started; one already running finishes, then closes the run.
     public function cancel(int $runId, string $email): bool
     {
