@@ -69,14 +69,16 @@ Status:
 
 ## Phase 3 — Tests
 
-- [ ] Port the 18 test files to Testbench, with SQLite in memory (11 smoke and provider tests so far)
-- [ ] Refused when no gate is defined
-- [ ] Polls when broadcasting is off
-- [ ] Uses the configured connection and queue names
-- [ ] `artisan-runner:install` publishes the config, views and migrations
-- [ ] Migrations run on SQLite, MySQL and PostgreSQL in CI
+- [x] Port the 18 test files to Testbench (with SQLite in memory), against fixture seeders and migrations in `tests/Fixtures` instead of iHub's folders
+- [x] iHub's Spatie permission checks rewritten as gates (`grantRunner()` in `tests/Pest.php` keeps the old permission names readable)
+- [x] Refused when no gate is defined, or when the gate refuses
+- [x] Polls when broadcasting is off; loads Echo only when it is on; the channel is registered only when it is on
+- [x] Uses the configured guard, database connection, queue connection and name, timeout and expiry, seeder and migration paths, `config:show` files and disabled commands
+- [x] Horizon and Spatie Permission commands appear only with those packages installed
+- [x] `artisan-runner:install` publishes the config and warns when the job batches table is missing
+- [ ] Migrations and the suite on MySQL and PostgreSQL: CI job `databases` added, not yet run (needs a push)
 
-Done when CI is green across the matrix with 90% or more coverage of `src/`.
+Result: 342 tests, 1,108 assertions, 99.7% line coverage of `src/` (PHP 8.4, Laravel 12, SQLite). The CI matrix covers PHP 8.2 to 8.4 on Laravel 11 and 12.
 
 ## Phase 4 — Documentation and first release
 

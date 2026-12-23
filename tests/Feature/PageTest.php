@@ -76,11 +76,7 @@ it('runs a quick command and records it in the history', function () use ($allow
 
 it('queues chosen seeders from the configured folder as one batch on the configured queue', function () use ($allow) {
     $allow();
-    config([
-        'artisan-runner.queue.name' => 'runner-test',
-        'artisan-runner.seeders.path' => dirname(__DIR__).'/Fixtures/Seeders',
-        'artisan-runner.seeders.namespace' => 'Xee25\\ArtisanRunner\\Tests\\Fixtures\\Seeders\\',
-    ]);
+    config(['artisan-runner.queue.name' => 'runner-test']);
     Bus::fake();
 
     $this->actingAs($this->user)->post('/artisan-runner/run', ['command' => 'seed', 'seeder_classes' => ['ExampleSeeder']])->assertSessionHasNoErrors()->assertRedirect();
