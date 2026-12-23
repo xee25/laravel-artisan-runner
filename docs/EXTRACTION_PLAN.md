@@ -56,9 +56,20 @@ Copy the files, rename their namespaces, then turn each iHub coupling into confi
 
 Done when a search of `src/` finds no `App\`, `Spatie`, `ToolsAuthenticate` or hard-coded connection name, and every iHub behaviour can be reproduced through configuration.
 
+Status:
+
+- [x] 31 files copied from iHub's `ihub-tools` branch (`a6486e25b3`) and renamed into `Xee25\ArtisanRunner`
+- [x] Gates `artisanRunner` and `artisanRunnerAppCommands` replace the Spatie permissions; no gate defined means no access
+- [x] Guard, database connection, queue connection and name, job timeout and expiry (`retryUntil()`), seeder and migration paths, `config:show` files, disabled commands, broadcasting and header links come from `config/artisan-runner.php`
+- [x] Horizon and Spatie Permission commands are offered only when those packages are installed; iHub's own `redis:cache-clear` is dropped from Refresh caches
+- [x] With broadcasting off (the default) the page polls the run it shows every 3 s and loads no Echo or Pusher script
+- [x] iHub's four migrations folded into two, with the same table and column names
+- [x] The coupling search finds no iHub reference in `src`, `resources`, `routes`, `database` or `config`
+- [x] Smoke tests: disabled → 404, no gate or refused → 403, allowed → page; app commands only with the second gate; a quick run recorded; a seed run batched on the configured queue; an unknown seeder refused
+
 ## Phase 3 — Tests
 
-- [ ] Port the 18 test files to Testbench, with SQLite in memory
+- [ ] Port the 18 test files to Testbench, with SQLite in memory (11 smoke and provider tests so far)
 - [ ] Refused when no gate is defined
 - [ ] Polls when broadcasting is off
 - [ ] Uses the configured connection and queue names

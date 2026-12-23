@@ -3,18 +3,16 @@
     "description": "A guarded web page for running allowlisted artisan commands, seeders and migrations in a Laravel application.",
     "type": "library",
     "license": "proprietary",
-    "keywords": ["laravel", "artisan", "seeder", "migration", "runner"],
+    "keywords": [
+        "laravel",
+        "artisan",
+        "seeder",
+        "migration",
+        "runner"
+    ],
     "require": {
         "php": "^8.2",
-        "illuminate/bus": "^11.0|^12.0",
-        "illuminate/console": "^11.0|^12.0",
-        "illuminate/contracts": "^11.0|^12.0",
-        "illuminate/database": "^11.0|^12.0",
-        "illuminate/http": "^11.0|^12.0",
-        "illuminate/queue": "^11.0|^12.0",
-        "illuminate/routing": "^11.0|^12.0",
-        "illuminate/support": "^11.0|^12.0",
-        "illuminate/view": "^11.0|^12.0"
+        "laravel/framework": "^11.0|^12.0"
     },
     "require-dev": {
         "orchestra/testbench": "^9.0|^10.0",
