@@ -86,8 +86,8 @@ Result: 348 tests, 1,129 assertions, 99.7% line coverage of `src/`, passing loca
 - [x] CHANGELOG for 1.0.0, MIT licence, `homepage` and `support` links in `composer.json`
 - [x] Laravel 13 support; Laravel 11 dropped
 - [x] Found while writing the README: an expired job left its run on Queued, and a seeder's expiry was counted from the start of the run rather than its own turn. Both fixed, with tests
-- [ ] CI green on the full matrix after the push
-- [ ] Tag `v1.0.0`
+- [x] CI green on the full matrix after the push
+- [x] Tag `v1.0.0`
 - [ ] Submit to Packagist, so `composer require` works without a `repositories` entry
 
 ## Phase 5 — Test on a fresh Laravel application

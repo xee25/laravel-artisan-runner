@@ -87,7 +87,13 @@ ARTISAN_RUNNER_JOB_TIMEOUT=300
 php artisan queue:work redis --queue=artisan-runner --timeout=300
 ```
 
-Give the connection a `retry_after` longer than the job timeout. A worker that reclaims a job still running is harmless: each job claims its run or seeder first, and a reclaimed copy does nothing. A job not started within `job.expire_after_minutes` is dropped.
+Give the connection a `retry_after` longer than the job timeout. A worker that reclaims a job still running is harmless: each job claims its run or seeder first, and a reclaimed copy does nothing. A job not started within `job.expire_after_minutes` is dropped, and its run is closed as not finished.
+
+A seed run is a batch. When a seeder fails, the seeders after it never run, so the batch stays unfinished in `job_batches`; a stopped run's batch is marked cancelled. If you prune batches, include both:
+
+```php
+Schedule::command('queue:prune-batches --hours=48 --unfinished=72 --cancelled=72')->daily();
+```
 
 With Horizon, add the queue to a supervisor:
 

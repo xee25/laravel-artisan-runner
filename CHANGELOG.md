@@ -2,7 +2,13 @@
 
 All notable changes to this package are documented here. It follows [Semantic Versioning](https://semver.org).
 
-## 1.0.0 — unreleased
+## 1.0.1 — unreleased
+
+### Documentation
+
+- README: a failed seed run leaves an unfinished batch and a stopped one a cancelled batch, so prune with `--unfinished` and `--cancelled`; an expired job closes its run as not finished.
+
+## 1.0.0 — 2026-12-23
 
 First release, extracted from an application where the runner was first built.
 
