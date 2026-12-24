@@ -100,6 +100,18 @@ Result: 348 tests, 1,129 assertions, 99.7% line coverage of `src/`, passing loca
 
 Done when every step above works from the README alone.
 
+Result (23 December 2026): passed on a fresh Laravel 13.49.0 app (PHP 8.4, SQLite, `database` queue), with `v1.0.0` installed from the GitHub `vcs` repository:
+
+- [x] `artisan-runner:install` published the config, the batch table already existed (Laravel's default `jobs` migration), both migrations ran, and Composer's audit found no advisories
+- [x] A guest went through the application's own `/login` and came back to the runner
+- [x] Run one migration: the only pending migration ran in the background, and the list then showed none pending
+- [x] Seeders in a chosen order (a nested `Reports\` seeder first): both ran, each with its own section and time
+- [x] A failing seeder mid-chain: the seeder before it succeeded, the one after was skipped and wrote nothing, the run shows Did not finish
+- [x] Stop during a 20-second seeder: that seeder finished, the next was skipped, the run shows Did not finish with "Stopped before the remaining seeders ran."
+- [x] `about` ran in the request; an app command (`demo:greet Sandbox --shout`) ran in the background with fields built from its signature
+- [x] Polling (broadcasting off) refreshed each background run on its own; the history listed every run with its outcome
+- [x] The database matched the page: a row from each seeder that succeeded, none from those that failed or were skipped, no jobs left on the queue
+
 ## Risks
 
 - **Table compatibility:** keep iHub's table and column names, so iHub can adopt the package later without moving data.
